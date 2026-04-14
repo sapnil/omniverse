@@ -13,10 +13,10 @@ from omniverse_twin.digital_twin import OmniverseTwin
 from vplc_testing.test_framework import create_test_suite
 
 class DigitalTwinOrchestrator:
-    def __init__(self):
+    def __init__(self, use_opengl: bool = False):
         self.plc = create_assembly_line()
         self.can_bus = CANBusSimulator()
-        self.omniverse = OmniverseTwin()
+        self.omniverse = OmniverseTwin(use_opengl=use_opengl)
         self.test_runner = create_test_suite(self.plc)
         
         self.running = False

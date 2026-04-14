@@ -1,6 +1,6 @@
 """Omniverse Digital Twin Integration"""
 import json
-from typing import Dict, List
+from typing import Dict, List, Optional
 from dataclasses import dataclass, asdict
 
 @dataclass
@@ -24,11 +24,26 @@ class StationVisualization:
 class OmniverseTwin:
     """Simplified Omniverse Digital Twin Interface"""
     
-    def __init__(self):
+    def __init__(self, use_opengl: bool = False):
         self.stations: Dict[int, StationVisualization] = {}
         self.conveyor_speed = 0.0
         self.vehicles_on_line: List[Dict] = []
         self.scene_state = {}
+        self.opengl_viewer: Optional['OpenGLViewer'] = None
+        
+        if use_opengl:
+            try:
+                from .opengl_viewer import OpenGLViewer
+                self.opengl_viewer = OpenGLViewer()
+                print("[INFO] Starting OpenGL 3D viewer in background thread...")
+                self.opengl_viewer.start_viewer()
+                print("[INFO] OpenGL viewer started successfully")
+            except ImportError as e:
+                print(f"[WARN] OpenGL viewer not available: {e}")
+                print("[WARN] Install with: pip install glfw PyOpenGL PyOpenGL-accelerate")
+            except Exception as e:
+                print(f"[ERROR] Failed to start OpenGL viewer: {e}")
+                self.opengl_viewer = None
         
     def initialize_scene(self, plc_controller):
         """Initialize the digital twin scene with assembly stations"""
@@ -41,7 +56,9 @@ class OmniverseTwin:
         ]
         
         for idx, station in enumerate(plc_controller.stations):
-            robot_pose = RobotPose(0, 0, 1.5, 0, 0, 0)
+            pos = positions[idx]
+            # Robot pose uses absolute world coordinates
+            robot_pose = RobotPose(pos[0], pos[1], 1.5, 0, 0, 0)
             
             self.stations[station.station_id] = StationVisualization(
                 station_id=station.station_id,
@@ -101,7 +118,7 @@ class OmniverseTwin:
     
     def get_scene_state(self) -> Dict:
         """Get current scene state for visualization"""
-        return {
+        scene = {
             'stations': [
                 {
                     'id': s.station_id,
@@ -116,6 +133,12 @@ class OmniverseTwin:
             'conveyor_speed': self.conveyor_speed,
             'vehicles': self.vehicles_on_line
         }
+        
+        # Update OpenGL viewer if active
+        if self.opengl_viewer:
+            self.opengl_viewer.update_scene(scene)
+        
+        return scene
     
     def export_usd(self, filepath: str):
         """Export scene to USD format (simplified)"""

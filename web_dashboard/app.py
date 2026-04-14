@@ -16,7 +16,8 @@ CORS(app)
 socketio = SocketIO(app, cors_allowed_origins="*")
 
 # Global orchestrator instance
-orchestrator = DigitalTwinOrchestrator()
+# Set use_opengl=False for web-only mode, or True to also show 3D window
+orchestrator = DigitalTwinOrchestrator(use_opengl=True)
 orchestrator.initialize()
 
 # Background thread for real-time updates
@@ -110,4 +111,4 @@ def handle_connect():
 if __name__ == '__main__':
     print("Starting Digital Twin Dashboard...")
     print("Access at: http://localhost:5000")
-    socketio.run(app, host='0.0.0.0', port=5000, debug=False)
+    socketio.run(app, host='0.0.0.0', port=5000, debug=False, allow_unsafe_werkzeug=True)

@@ -3,3 +3,8 @@ flask-cors==4.0.0
 flask-socketio==5.3.5
 python-socketio==5.10.0
 eventlet==0.33.3
+
+# OpenGL 3D Visualization (optional)
+glfw==2.10.0
+PyOpenGL==3.1.7
+PyOpenGL-accelerate==3.1.7
